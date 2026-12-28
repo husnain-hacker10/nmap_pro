@@ -92,7 +92,9 @@ sudo ./venv/bin/python nmap_pro.py
 
 ### Windows
 
-Open PowerShell and install the requirements:
+**Easiest way, no Python needed:** install [Nmap](https://nmap.org/download.html) with Npcap, then download **[nmap_pro.exe](https://github.com/husnain-hacker10/nmap_pro/releases/latest/download/nmap_pro.exe)** and run it. The EXE is not code-signed, so SmartScreen or an antivirus may show a warning.
+
+**Or run it from source.** Open PowerShell and install the requirements:
 
 ```powershell
 winget install Git.Git
