@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+
+# Scan reports (contain data about your network — never commit them)
+nmap_pro_report.txt
+nmap_pro_report.json
+nmap_pro_report.html
+*_report.html
+*_report.txt
+*_report.json
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+*.bak
+
+# PyInstaller build output
+build/
+dist/
+*.spec
