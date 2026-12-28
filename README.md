@@ -14,16 +14,9 @@
 
 **Find every device on your network, learn what it is, and see what is vulnerable, all with one command.**
 
-## Quick start
+[Overview](#overview) · [Installation](#installation) · [Usage](#usage) · [How it works](#how-it-works) · [Features](#features)
 
-```bash
-git clone https://github.com/husnain-hacker10/nmap_pro.git
-cd nmap_pro
-./install.sh
-./run.sh
-```
-
-On Windows, see [the Windows steps](#windows).
+## Overview
 
 Nmap Pro is a local network reconnaissance and vulnerability scanner for Linux (Kali Linux recommended) and Windows.
 It finds every device on your network (PCs, phones, CCTV cameras, DVRs, printers, smart/LED TVs, routers, smart-home gadgets), works out what each one is, scans its ports and services, matches software versions against known CVEs, and writes a report with advice on how to fix what it finds.
@@ -53,64 +46,87 @@ It finds every device on your network (PCs, phones, CCTV cameras, DVRs, printers
 - **Live progress spinner** during the slow nmap/masscan steps, so it never looks frozen
 - **Runs on Linux and Windows,** with a readable neon banner, an animated hacker-style intro and auto-installed Python packages
 
-## Pipeline
+## Installation
 
-```
-ARP + Ping + UPnP discovery → masscan (1-65535) → nmap -A -sV --script vuln → Banner grab
-   → Device identification (CCTV / printer / TV / router …) → CVE lookup → TXT + JSON + HTML report
-```
+You need Python 3.8+, `nmap`, and root / Administrator rights. `masscan` and `arp-scan` are optional but recommended on Linux.
 
-## Requirements
-
-- Python 3.8+ (the tool installs its own Python packages on first run)
-- Root / Administrator privileges (on Linux it re-launches itself with `sudo`)
-- System tools:
-  - `nmap` — **required** (works on both Linux and Windows)
-  - `masscan` and `arp-scan` — optional, recommended, Linux only (on Windows the tool uses nmap instead)
-
-### Linux (Kali / Debian / Ubuntu) — one command
+### Kali Linux / Debian / Ubuntu
 
 ```bash
+sudo apt update && sudo apt install -y git
 git clone https://github.com/husnain-hacker10/nmap_pro.git
 cd nmap_pro
-chmod +x install.sh && ./install.sh
+./install.sh
+./run.sh
 ```
 
-`install.sh` installs the system tools (`nmap`, `masscan`, `arp-scan`), creates a Python
-virtual environment and installs the Python packages. Then run it with `./run.sh` or
-`sudo ./venv/bin/python nmap_pro.py`.
-
-Prefer to do it by hand?
+### Arch Linux / Manjaro
 
 ```bash
-sudo apt install nmap masscan arp-scan -y
-pip3 install -r requirements.txt     # or let the tool install them on first run
-sudo python3 nmap_pro.py
+sudo pacman -S --needed git
+git clone https://github.com/husnain-hacker10/nmap_pro.git
+cd nmap_pro
+./install.sh
+./run.sh
 ```
+
+`install.sh` detects `apt` or `pacman`, installs `nmap`, `masscan` and `arp-scan`, and puts the Python packages in a local `venv` folder.
+
+<details>
+<summary>Manual installation on Linux</summary>
+
+```bash
+# Kali / Debian / Ubuntu
+sudo apt install -y nmap masscan arp-scan python3 python3-venv python3-pip
+
+# Arch / Manjaro
+sudo pacman -S --needed nmap masscan arp-scan python python-pip
+
+# Then, inside the nmap_pro folder
+python3 -m venv venv
+./venv/bin/pip install -r requirements.txt
+sudo ./venv/bin/python nmap_pro.py
+```
+
+</details>
 
 ### Windows
 
-1. Install [Python](https://www.python.org/downloads/) (tick **Add Python to PATH**).
-2. Install [Nmap](https://nmap.org/download.html) (include **Npcap** during setup).
-3. Download this project, then double-click **`run.bat`** (or run it from a terminal).
-   The Python packages install themselves on the first run.
+Open PowerShell and install the requirements:
 
-Or just grab the ready-made **`nmap_pro.exe`** from the
-[Releases](https://github.com/husnain-hacker10/nmap_pro/releases) page — no Python needed.
-(On Windows, `masscan` and `arp-scan` aren't used; nmap handles discovery and scanning.)
+```powershell
+winget install Git.Git
+winget install Python.Python.3.12
+winget install Insecure.Nmap
+```
+
+Then open a **new** terminal with **Run as administrator**:
+
+```powershell
+git clone https://github.com/husnain-hacker10/nmap_pro.git
+cd nmap_pro
+.\run.bat
+```
+
+- The Python packages install themselves on the first run.
+- Scanning needs [Npcap](https://npcap.com/#download). Install it if Nmap's setup did not.
+- `masscan` and `arp-scan` are not used on Windows; nmap does the port scanning.
+- Windows support is new. If something breaks, please open an [issue](https://github.com/husnain-hacker10/nmap_pro/issues).
 
 ## Usage
 
+On Linux, `./run.sh` accepts the same options, e.g. `./run.sh --fast`.
+
 ```bash
-sudo python3 nmap_pro.py                         # open the interactive menu
-sudo python3 nmap_pro.py -t 192.168.1.10         # scan one device
-sudo python3 nmap_pro.py -t 192.168.1.0/24 --fast
-sudo python3 nmap_pro.py -x 192.168.1.1 192.168.1.5   # skip some hosts
-sudo python3 nmap_pro.py --compare nmap_pro_report.json -o today
-python3 nmap_pro.py --diff old.json new.json     # compare two saved reports (no root needed)
-sudo python3 nmap_pro.py --cctv                  # hunt for CCTV cameras / DVRs
-sudo python3 nmap_pro.py -p 80,443,554           # scan only these ports
-sudo python3 nmap_pro.py --check-default-creds   # also test for factory-default passwords
+sudo ./venv/bin/python nmap_pro.py                         # open the interactive menu
+sudo ./venv/bin/python nmap_pro.py -t 192.168.1.10         # scan one device
+sudo ./venv/bin/python nmap_pro.py -t 192.168.1.0/24 --fast
+sudo ./venv/bin/python nmap_pro.py -x 192.168.1.1 192.168.1.5   # skip some hosts
+sudo ./venv/bin/python nmap_pro.py --compare nmap_pro_report.json -o today
+./venv/bin/python nmap_pro.py --diff old.json new.json     # compare two saved reports (no root needed)
+sudo ./venv/bin/python nmap_pro.py --cctv                  # hunt for CCTV cameras / DVRs
+sudo ./venv/bin/python nmap_pro.py -p 80,443,554           # scan only these ports
+sudo ./venv/bin/python nmap_pro.py --check-default-creds   # also test for factory-default passwords
 ```
 
 On Windows, run the same commands from an **Administrator** terminal, e.g. `python nmap_pro.py --fast`, or use `run.bat`.
@@ -144,6 +160,25 @@ When it finishes, three reports are saved in the current folder:
 | `nmap_pro_report.json` | Full raw results, for `--compare`, scripts or further analysis |
 
 > The reports describe your network. They are listed in `.gitignore` so you don't upload them to GitHub by mistake.
+
+## How it works
+
+```mermaid
+flowchart TD
+    A[Find devices: ARP, ping, UPnP] --> B[Find open ports: masscan or nmap]
+    B --> C[Deep scan: nmap services, OS, vuln scripts]
+    C --> D[Grab banners and probe web / RTSP ports]
+    D --> E[Identify the device and rate confidence]
+    E --> F[Match versions with NVD CVEs]
+    F --> G[Write HTML, TXT and JSON reports]
+```
+
+1. **Find devices.** ARP, ping and UPnP/SSDP requests reveal what is connected, including devices with no open ports.
+2. **Find open ports.** A full scan uses `masscan` on all 65535 TCP ports. A fast scan lets nmap check the top 1000, and `--cctv` or `-p` checks only the chosen ports.
+3. **Deep scan.** nmap detects services, versions and the operating system, and runs its `default`, `vuln` and `banner` scripts.
+4. **Identify.** Clues such as the MAC vendor, web page title, UPnP name and open ports are scored. The total gives **Confirmed**, **Likely** or **Possible**.
+5. **Check for weaknesses.** Risky services are flagged with a fix, and software versions are looked up in the NIST NVD database.
+6. **Report.** Everything is saved as HTML, TXT and JSON, ready to compare with your next scan.
 
 ## Confidence levels
 

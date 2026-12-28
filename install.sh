@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Nmap Pro — one-command installer for Linux (Kali/Debian/Ubuntu)
+# Nmap Pro — one-command installer for Linux (Kali/Debian/Ubuntu and Arch)
 # Installs the system tools and Python packages the scanner needs.
 set -e
 
@@ -20,8 +20,12 @@ if command -v apt >/dev/null 2>&1; then
     SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO="sudo"
     $SUDO apt update -y
     $SUDO apt install -y nmap masscan arp-scan python3 python3-pip python3-venv
+elif command -v pacman >/dev/null 2>&1; then
+    say "Installing system tools with pacman (nmap, masscan, arp-scan)..."
+    SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO="sudo"
+    $SUDO pacman -S --needed --noconfirm nmap masscan arp-scan python python-pip
 else
-    warn "This isn't an apt-based system. Install nmap, masscan and arp-scan with your package manager."
+    warn "No apt or pacman found. Install nmap, masscan and arp-scan with your package manager."
 fi
 
 # 2. Python packages (in a virtual environment, to respect PEP 668 on Kali)
