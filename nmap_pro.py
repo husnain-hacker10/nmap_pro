@@ -11,11 +11,21 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 IS_WINDOWS = os.name == "nt"
 VERSION = "2.0"
+FROZEN = getattr(sys, "frozen", False)   # True inside the packaged .exe
+
+# Windows consoles and pipes may default to an encoding that can't print the banner
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 
 def _bootstrap_deps():
     """Auto-install the Python packages the tool needs, the first time it runs.
     Skip with NMAP_PRO_NO_AUTOINSTALL=1."""
-    if os.environ.get("NMAP_PRO_NO_AUTOINSTALL"):
+    # In the .exe the packages are bundled, and sys.executable is the .exe itself:
+    # running "sys.executable -m pip" there would only start the tool again.
+    if FROZEN or os.environ.get("NMAP_PRO_NO_AUTOINSTALL"):
         return
     need = []
     for mod, pkg in (("rich", "rich"), ("scapy", "scapy"), ("nmap", "python-nmap")):
@@ -1590,3 +1600,10 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         print()
         status("Scan aborted by user.", "warn"); sys.exit(0)
+    finally:
+        # Double-clicked .exe: keep the window open so the results can be read
+        if FROZEN and IS_WINDOWS and len(sys.argv) == 1 and sys.stdin and sys.stdin.isatty():
+            try:
+                input("\n  Press Enter to close...")
+            except (EOFError, KeyboardInterrupt):
+                pass
